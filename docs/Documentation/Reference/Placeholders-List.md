@@ -130,6 +130,62 @@ in the messages.yml config.
 %globaltag.test.papiMode%
 ```
 
+## `Held`
+
+__Context__: @snippet:placeholder-meta:online@  
+__Syntax__: `held.<property>.[slot].[cfg].[select].[parser].[def]`  
+__Description__: Reads a property from the item in the selected inventory or equipment slot.
+
+If the selected slot is empty or contains air, or if the property reader returns no value for the item, the placeholder returns the `def` value, which is an empty string by default.
+Selection indices start at `0`, target the players inventory and ranges are inclusive. The `select` parameter only affects properties that support selecting indexed values.
+
+| Parameter                       | Type                       | Explanation                                                                                                                  |
+|---------------------------------|----------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| property <br>[String]           | Required                   | The item property to read.                                                                                                   |
+| slot <br>[EquipmentSlot/Number] | Optional <br>[HAND]        | An equipment slot name or numeric inventory slot index from which to read the item.                                          |
+| cfg <br>[String]            | Optional <br>[None]        | Additional values passed to the property reader; the interpretation depends on the property.                           |
+| select <br>[String]             | Optional <br>[All]         | Selects zero-based indices and inclusive ranges separated by commas, where supported by the property.                        |
+| parser <br>[String]             | Optional <br>[From config] | The text parser used by text-valued properties; defaults to the `text_parser` config value (`legacyminimessage` by default). |
+| def <br>[String]                | Optional <br>[Empty]       | The value to return if the slot is empty/air or the property reader returns no value.                                        |
+
+??? example "Available Properties"
+
+    | Property      | Config values (default in **bold**)                         | Description                                                                | Example output                  |
+    |---------------|-------------------------------------------------------------|----------------------------------------------------------------------------|---------------------------------|
+    | `amount`      | —                                                           | Stack amount.                                                              | `32`                            |
+    | `banner`      | —                                                           | Selected `color:type` patterns.                                            | `RED:STRIPE_DOWN,BLUE:CIRCLE`   |
+    | `book`        | `author`, `generation`, `pages`, `pages-count`, **`title`** | Selected book field.                                                       | `My Book`                       |
+    | `color`       | —                                                           | Dye color or RGB hex value.                                                | `RED`                           |
+    | `durability`  | **`remaining`**, `max`                                      | Remaining or maximum durability.                                           | `240`                           |
+    | `enchants`    | —                                                           | Selected enchantments as `key:level` pairs.                                | `minecraft:sharpness:5`         |
+    | `firework`    | **`effects`**, `power`                                      | Selected effects or rocket power.                                          | `BALL:RED:BLUE:true:false`      |
+    | `flags`       | —                                                           | Selected item flags.                                                       | `HIDE_ATTRIBUTES,HIDE_ENCHANTS` |
+    | `head`        | **`name`**, `uuid`, `texture`                               | Owner name, UUID, or texture.                                              | `Notch`                         |
+    | `lore`        | —                                                           | Selected lore lines, separated by commas.                                  | `Line 1,Line 2`                 |
+    | `max-stack`   | —                                                           | Maximum stack size.                                                        | `64`                            |
+    | `model`       | `strings`, `flags`, `floats`, `colors`                      | Selected model data; legacy integer without `cfg` or before 1.21.4.        | `1.0,2.0`                       |
+    | `name`        | —                                                           | Display name, parsed with `parser`.                                        | `Epic Sword`                    |
+    | `pdc`         | Namespaced key                                              | Stored `byte`, `short`, `integer`, `long`, `float`, `double`, or `string`. | `42`                            |
+    | `potion`      | **`type`**, `extended`, `upgraded`, `effects`               | Selected field; effects use `type:amplifier:duration`.                     | `speed:1:1200`                  |
+    | `type`        | —                                                           | Bukkit material name.                                                      | `DIAMOND_SWORD`                 |
+    | `unbreakable` | —                                                           | Whether the item is unbreakable.                                           | `true`                          |
+
+```scss title="Examples"
+%held.name%
+%held.name.parser:minedown%
+%held.name.slot:OFF_HAND%
+%held.name.slot:5.def:unknown%
+%held.lore.select:0-2,4.parser:minimessage%
+%held.enchants.select:0,2%
+%held.flags.select:1-3%
+%held.book.cfg:author%
+%held.durability.cfg:max%
+%held.firework.cfg:power%
+%held.head.cfg:uuid%
+%held.potion.cfg:effects.select:1%
+%held.pdc.cfg:myplugin:custom_value%
+```
+
 ## `Item`
 
 __Context__: @snippet:placeholder-meta:independent@  
